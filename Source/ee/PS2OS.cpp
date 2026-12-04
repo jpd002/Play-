@@ -446,7 +446,7 @@ void CPS2OS::LoadExecutableInternal()
 		if(p != nullptr)
 		{
 			if(p->nFileSize == 0) continue;
-			if(p->nVAddress >= m_ramSize)
+			if((p->nVAddress + p->nFileSize) >= m_ramSize)
 			{
 				assert(false);
 				continue;
@@ -547,6 +547,12 @@ uint32 CPS2OS::LoadExecutable(const char* path, const char* section)
 			auto p = executable.GetProgram(i);
 			if(p)
 			{
+				if(p->nFileSize == 0) continue;
+				if((p->nVAddress + p->nFileSize) >= m_ramSize)
+				{
+					assert(false);
+					continue;
+				}
 				memcpy(m_ram + p->nVAddress, executable.GetContent() + p->nOffset, p->nFileSize);
 			}
 		}
