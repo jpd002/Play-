@@ -23,10 +23,6 @@ struct CsoHeader
 
 CCsoImageStream::CCsoImageStream(std::unique_ptr<CStream> baseStream)
     : m_baseStream(std::move(baseStream))
-    , m_readBuffer(nullptr)
-    , m_zlibBuffer(nullptr)
-    , m_index(nullptr)
-    , m_position(0)
 {
 	if(!m_baseStream)
 	{
@@ -91,12 +87,13 @@ void CCsoImageStream::InitializeBuffers()
 	// We might read a bit of alignment too, so be prepared.
 	if(m_frameSize + (1 << m_indexShift) < CSO_READ_BUFFER_SIZE)
 	{
-		m_readBuffer = new uint8[CSO_READ_BUFFER_SIZE];
+		m_readBufferSize = CSO_READ_BUFFER_SIZE;
 	}
 	else
 	{
-		m_readBuffer = new uint8[m_frameSize + (1 << m_indexShift)];
+		m_readBufferSize = m_frameSize + (1 << m_indexShift);
 	}
+	m_readBuffer = new uint8[m_readBufferSize];
 	m_zlibBuffer = new uint8[m_frameSize + (1 << m_indexShift)];
 	m_zlibBufferFrame = numFrames;
 
@@ -175,9 +172,14 @@ uint32 CCsoImageStream::ReadFromNextFrame(uint8* dest, uint64 maxBytes)
 	const uint32 index0 = m_index[frame + 0] & 0x7FFFFFFF;
 	const uint32 index1 = m_index[frame + 1] & 0x7FFFFFFF;
 
+	if(index0 > index1)
+	{
+		throw std::runtime_error("Invalid index positions");
+	}
+
 	// Calculate where the compressed payload is (if compressed.)
 	const uint64 frameRawPos = static_cast<uint64>(index0) << m_indexShift;
-	const uint64 frameRawSize = (index1 - index0) << m_indexShift;
+	const uint64 frameRawSize = std::min<uint64>((index1 - index0) << m_indexShift, m_readBufferSize);
 
 	if(!compressed)
 	{

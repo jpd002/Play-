@@ -25,13 +25,14 @@ private:
 	void DecompressFrame(uint32 frame, uint64 readBufferSize);
 
 	std::unique_ptr<Framework::CStream> m_baseStream;
-	uint32 m_frameSize;
-	uint8 m_frameShift;
-	uint8 m_indexShift;
-	uint8* m_readBuffer;
-	uint8* m_zlibBuffer;
+	uint32 m_frameSize = 0;
+	uint8 m_frameShift = 0;
+	uint8 m_indexShift = 0;
+	uint8* m_readBuffer = nullptr;
+	size_t m_readBufferSize = 0;
+	uint8* m_zlibBuffer = nullptr;
 	uint32 m_zlibBufferFrame;
-	uint32* m_index;
-	uint64 m_totalSize;
-	uint64 m_position;
+	uint32* m_index = nullptr;
+	uint64 m_totalSize = 0;
+	uint64 m_position = 0;
 };
