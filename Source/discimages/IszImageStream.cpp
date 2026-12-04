@@ -195,6 +195,11 @@ void CIszImageStream::ReadDataBlock(uint32 compressedBlockSize)
 
 void CIszImageStream::ReadGzipBlock(uint32 compressedBlockSize)
 {
+	if(compressedBlockSize > m_header.blockSize)
+	{
+		throw std::runtime_error("Invalid data block.");
+	}
+
 	m_baseStream->Read(m_readBuffer, compressedBlockSize);
 	uLongf destLength = m_header.blockSize;
 	if(uncompress(
@@ -207,6 +212,11 @@ void CIszImageStream::ReadGzipBlock(uint32 compressedBlockSize)
 
 void CIszImageStream::ReadBz2Block(uint32 compressedBlockSize)
 {
+	if(compressedBlockSize > m_header.blockSize)
+	{
+		throw std::runtime_error("Invalid data block.");
+	}
+
 	m_baseStream->Read(m_readBuffer, compressedBlockSize);
 	//Force BZ2 header
 	m_readBuffer[0] = 'B';
