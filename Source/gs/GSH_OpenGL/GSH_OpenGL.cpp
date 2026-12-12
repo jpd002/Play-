@@ -1360,8 +1360,8 @@ void CGSH_OpenGL::SetupTexture(uint64 primReg, uint64 tex0Reg, uint64 tex1Reg, u
 
 	m_fragmentParams.textureSize[0] = static_cast<float>(tex0.GetWidth());
 	m_fragmentParams.textureSize[1] = static_cast<float>(tex0.GetHeight());
-	m_fragmentParams.texelSize[0] = 1.0f / static_cast<float>(tex0.GetWidth());
-	m_fragmentParams.texelSize[1] = 1.0f / static_cast<float>(tex0.GetHeight());
+	m_fragmentParams.texelSize[0] = (1.0f / static_cast<float>(tex0.GetWidth())) * texInfo.scaleRatioX;
+	m_fragmentParams.texelSize[1] = (1.0f / static_cast<float>(tex0.GetHeight())) * texInfo.scaleRatioY;
 	m_fragmentParams.clampMin[0] = static_cast<float>(clampMin[0]);
 	m_fragmentParams.clampMin[1] = static_cast<float>(clampMin[1]);
 	m_fragmentParams.clampMax[0] = static_cast<float>(clampMax[0]);
