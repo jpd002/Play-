@@ -1046,12 +1046,6 @@ void CGSH_OpenGL::SetupFramebuffer(uint64 frameReg, uint64 zbufReg, uint64 sciss
 	//to resolve samples at some point if multisampling is enabled
 	framebuffer->m_resolveNeeded = true;
 
-	{
-		GLenum drawBufferId = GL_COLOR_ATTACHMENT0;
-		glDrawBuffers(1, &drawBufferId);
-		CHECKGLERROR();
-	}
-
 	m_renderState.viewportWidth = framebuffer->m_width;
 	m_renderState.viewportHeight = framebuffer->m_height;
 	m_validGlState &= ~GLSTATE_VIEWPORT;
@@ -2477,6 +2471,12 @@ CGSH_OpenGL::CFramebuffer::CFramebuffer(uint32 basePtr, uint32 width, uint32 hei
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture, 0);
 	}
 	CHECKGLERROR();
+
+	{
+		GLenum drawBufferId = GL_COLOR_ATTACHMENT0;
+		glDrawBuffers(1, &drawBufferId);
+		CHECKGLERROR();
+	}
 
 	if(multisampled)
 	{
